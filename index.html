@@ -230,8 +230,8 @@ function render() {
   $("pairKbd").textContent = lock && pairWho === 1 ? "Listening…" : "Pair keyboard…";
   $("pairMouse").textContent = lock && pairWho === 2 ? "Listening…" : "Pair mouse…";
   $("pairMxHint").textContent = !usb[0] ? "The receiver is not plugged in or not answering."
-    : lock ? "The receiver is listening for 60 seconds. Now switch the " + who + " off and on, or hold its Easy-Switch key for 3 seconds (on the Unifying channel)." + (usb[3] ? " Found " + usb[3] + "." : "")
-    : usb[3] ? "Done: " + usb[3] + " device paired. For the next one press its button again (the receiver takes one device each time)." + (usb[2] ? " (receiver code " + usb[2] + ")" : "")
+    : lock ? "The receiver is listening for 60 seconds. Now switch the " + who + " off and on, or hold its Easy-Switch key for 3 seconds (on the Unifying channel). If its light keeps blinking fast after a few seconds, switch it off and on once: that finishes the pairing." + (usb[3] ? " Found " + usb[3] + "." : "")
+    : usb[3] ? "Done: it is paired. For the next one press its button again (the receiver takes one device each time)." + (usb[2] ? " (receiver code " + usb[2] + ")" : "")
     : usb[2] ? "The receiver refused (code " + usb[2] + "): 1 timeout, 3 it already has six devices, 101 or higher means it did not accept the command."
     : "Press Pair keyboard or Pair mouse, then switch that device off and on again, or hold its Easy-Switch key for 3 seconds on the Unifying channel. The receiver takes one device each time and listens for 60 seconds.";
   $("addHost").onclick = () => { adding = true; addBase = state.h.filter((h) => h.known || h.on).length; render(); };
