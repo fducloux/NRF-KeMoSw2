@@ -360,7 +360,7 @@ $("connectBtn").onclick = async () => {
   // filter on that, so only that entry is listed (phones cache the name and would show two devices called 8REC-KM).
   // A computer that is already paired finds the hub by name.
   const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  device = await navigator.bluetooth.requestDevice({ filters: [{ name: "8REC-KM2 setup" }], optionalServices: [SVC] });
+  device = await navigator.bluetooth.requestDevice({ filters: [{ namePrefix: "8REC-KM2" }], optionalServices: [SVC] });
     device.addEventListener("gattserverdisconnected", () => { if (userClosed) { userClosed = false; const d = device; device = null; closed(); say("Setup is closed and the phone is disconnected. To open it again, hold Ctrl + Alt on the keyboard and type 8REC."); return; } if (device) reconnect(); });
     await open();
   } catch (e) {
