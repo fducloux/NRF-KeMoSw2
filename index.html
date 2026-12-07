@@ -360,11 +360,12 @@ $("connectBtn").onclick = async () => {
   // filter on that, so only that entry is listed (phones cache the name and would show two devices called 8REC-KM).
   // A computer that is already paired finds the hub by name.
   const phone = /iPhone|iPad|iPod|Android/i.test(navigator.userAgent);
-  device = await navigator.bluetooth.requestDevice({ filters: [{ services: [SVC] }, { namePrefix: "8REC-KM2 setup" }], optionalServices: [SVC] });
+  device = await navigator.bluetooth.requestDevice({ filters: [{ name: "8REC-KM2 setup" }], optionalServices: [SVC] });
     device.addEventListener("gattserverdisconnected", () => { if (userClosed) { userClosed = false; const d = device; device = null; closed(); say("Setup is closed and the phone is disconnected. To open it again, hold Ctrl + Alt on the keyboard and type 8REC."); return; } if (device) reconnect(); });
     await open();
   } catch (e) {
-    if (e.name === "NotFoundError" && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !device) say("No setup device in range. Open setup first: power-cycle the hub, or hold Ctrl+Alt on the keyboard and type 8REC.");
+    if (e.name === "NotFoundError" && !/iPhone|iPad|iPod|Android/i.test(navigator.userAgent)) say("Nothing was chosen, or “8REC-KM2 setup” was not in the list. It only shows while setup is open: unplug and replug the hub, then press Connect again.", true);
+    else if (e.name === "NotFoundError" && /iPhone|iPad|iPod|Android/i.test(navigator.userAgent) && !device) say("No setup device in range. Open setup first: power-cycle the hub, or hold Ctrl+Alt on the keyboard and type 8REC.");
     else if (e.name !== "NotFoundError") say("Could not connect (" + (e.name || "error") + (e.message ? ": " + e.message : "") + "). Open setup first: hold Ctrl+Alt and type 8REC, then pick “8REC-KM2 setup”.", true);
     if (!(device && device.gatt.connected)) closed();
   }
