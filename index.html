@@ -98,10 +98,9 @@ input[type=text] { width: 9em; }
 
     <h2>Keyboard and mouse</h2>
     <div class="card">
-      <div class="row"><span class="grow">MX Keys (keyboard)</span><span class="chip" id="kbd">-</span></div>
-      <div class="row" style="margin-top:8px"><span class="grow">MX Master (mouse)</span><span class="chip" id="mouse">-</span></div>
-      <div class="actions"><button id="pairMx">Pair keyboard or mouse…</button></div>
-      <div class="hint" id="pairMxHint">Put the MX device in pairing mode (hold its Easy-Switch button about 3 seconds). If the keyboard asks for a code, it shows here once pairing is open. The mouse needs no code.</div>
+      <div class="row"><span class="grow">Logitech receiver (USB)</span><span class="chip" id="kbd">-</span></div>
+      <div class="actions"><button id="pairMx">Pair keyboard or mouse…</button><button id="unpairAll">Unpair all</button></div>
+      <div class="hint" id="pairMxHint">Press the button, then switch the keyboard or mouse off and on again, or hold its Easy-Switch key for 3 seconds. Use the Unifying channel of the device. The receiver listens for 60 seconds.</div>
     </div>
 
     <h2>Shortcuts</h2>
@@ -215,8 +214,8 @@ function render() {
   $("phoneCard").classList.toggle("hidden", !state.setup || wiz);
   if (wiz) { $("panel").classList.add("hidden"); renderWizard(); return; }
   $("panel").classList.remove("hidden");
-  chip($("kbd"), state.kbd ? "connected" : "not connected", state.kbd ? "ok" : "warn");
-  chip($("mouse"), state.mouse ? "connected" : "not connected", state.mouse ? "ok" : "warn");
+  const usb = state.usb || [0, 0, 0, 0];
+  chip($("kbd"), usb[0] ? "plugged in" : "not found", usb[0] ? "ok" : "warn");
   $("swb").textContent = state.sw ? state.sw : "not set";
   $("nsb").textContent = state.nsb ? state.nsb : "not set";
   $("learnHint").textContent = state.learn ? "Now press the mouse button you want to use as the " + (state.learn === 1 ? "switch" : "no-sleep") + " button (15 seconds)." : "";
@@ -224,11 +223,15 @@ function render() {
   const now = Date.now();
   if (state.pair) pairUntil[state.pair - 1] = pairUntil[state.pair - 1] > now ? pairUntil[state.pair - 1] : now + 120000;
   else pairUntil.fill(0);
-  if (state.pairmx) pairMxUntil = pairMxUntil > now ? pairMxUntil : now + 60000; else pairMxUntil = 0;
-  $("pairMx").disabled = !!state.pairmx;
-  $("pairMxHint").innerHTML = state.pairmx && state.code ? 'Put the MX device in pairing mode (hold its Easy-Switch button about 3 seconds). If the <b>keyboard</b> asks for a code, type this one and press Enter:<div class="bigcode" aria-label="code to type">' + String(state.code).padStart(6, "0") + '</div>The mouse needs no code.' : 'Put the MX device in pairing mode (hold its Easy-Switch button about 3 seconds). If the keyboard asks for a code, it shows here once pairing is open. The mouse needs no code.';
+  const lock = !!usb[1];
+  $("pairMx").disabled = !usb[0] || lock;
+  $("unpairAll").disabled = !usb[0] || lock;
+  $("pairMx").textContent = lock ? "Listening…" : "Pair keyboard or mouse…";
+  $("pairMxHint").textContent = !usb[0] ? "The receiver is not plugged in or not answering."
+    : lock ? "The receiver is listening for 60 seconds. Now switch the keyboard or mouse off and on, or hold its Easy-Switch key for 3 seconds." + (usb[3] ? " Found " + usb[3] + " so far." : "")
+    : usb[3] ? "Done: " + usb[3] + " device" + (usb[3] > 1 ? "s" : "") + " paired. Press again to add another." + (usb[2] ? " (receiver code " + usb[2] + ")" : "")
+    : usb[2] ? "The receiver refused (code " + usb[2] + "): 1 timeout, 3 it already has six devices, 101 or higher means it did not accept the command." : "Press the button, then switch the keyboard or mouse off and on again, or hold its Easy-Switch key for 3 seconds. Use the Unifying channel of the device. The receiver listens for 60 seconds.";
   $("addHost").onclick = () => { adding = true; addBase = state.h.filter((h) => h.known || h.on).length; render(); };
-  $("pairMx").textContent = state.pairmx ? "Pairing… (" + Math.max(0, Math.round((pairMxUntil - now) / 1000)) + " s)" : "Pair keyboard or mouse…";
 
   const box = $("hosts");
   if (!box.children.length) {
@@ -309,7 +312,12 @@ let userClosed = false;
 $("closeSetup").onclick = () => { userClosed = true; send("setup 0"); };
 $("runSetup").onclick = () => send("setup 1");
 $("learnNs").onclick = () => send("learn 2");
-$("pairMx").onclick = () => { pairMxUntil = Date.now() + 60000; send("pairmx"); };
+$("pairMx").onclick = () => send("usbpair 1");
+let unpairArmed = 0;
+$("unpairAll").onclick = () => {
+  if (Date.now() > unpairArmed) { unpairArmed = Date.now() + 5000; $("unpairAll").textContent = "Press again to unpair all"; setTimeout(() => { $("unpairAll").textContent = "Unpair all"; }, 5000); return; }
+  unpairArmed = 0; $("unpairAll").textContent = "Unpair all"; send("usbunpair 0");
+};
 
 async function open() {
   server = await device.gatt.connect();
