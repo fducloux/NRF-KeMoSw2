@@ -99,8 +99,8 @@ input[type=text] { width: 9em; }
     <h2>Keyboard and mouse</h2>
     <div class="card">
       <div class="row"><span class="grow">Logitech receiver (USB)</span><span class="chip" id="kbd">-</span></div>
-      <div class="actions"><button id="pairMx">Pair keyboard or mouse…</button><button id="unpairAll">Unpair all</button></div>
-      <div class="hint" id="pairMxHint">Press the button, then switch the keyboard or mouse off and on again, or hold its Easy-Switch key for 3 seconds. Use the Unifying channel of the device. The receiver listens for 60 seconds.</div>
+      <div class="actions"><button id="pairKbd">Pair keyboard…</button><button id="pairMouse">Pair mouse…</button><button id="unpairAll">Unpair all</button></div>
+      <div class="hint" id="pairMxHint">Press Pair keyboard or Pair mouse, then switch that device off and on again, or hold its Easy-Switch key for 3 seconds on the Unifying channel. The receiver takes one device each time and listens for 60 seconds.</div>
     </div>
 
     <h2>Shortcuts</h2>
@@ -223,14 +223,17 @@ function render() {
   const now = Date.now();
   if (state.pair) pairUntil[state.pair - 1] = pairUntil[state.pair - 1] > now ? pairUntil[state.pair - 1] : now + 120000;
   else pairUntil.fill(0);
-  const lock = !!usb[1];
-  $("pairMx").disabled = !usb[0] || lock;
+  const lock = !!usb[1], who = pairWho === 2 ? "mouse" : "keyboard";
+  $("pairKbd").disabled = !usb[0] || lock;
+  $("pairMouse").disabled = !usb[0] || lock;
   $("unpairAll").disabled = !usb[0] || lock;
-  $("pairMx").textContent = lock ? "Listening…" : "Pair keyboard or mouse…";
+  $("pairKbd").textContent = lock && pairWho === 1 ? "Listening…" : "Pair keyboard…";
+  $("pairMouse").textContent = lock && pairWho === 2 ? "Listening…" : "Pair mouse…";
   $("pairMxHint").textContent = !usb[0] ? "The receiver is not plugged in or not answering."
-    : lock ? "The receiver is listening for 60 seconds. Now switch the keyboard or mouse off and on, or hold its Easy-Switch key for 3 seconds." + (usb[3] ? " Found " + usb[3] + " so far." : "")
-    : usb[3] ? "Done: " + usb[3] + " device" + (usb[3] > 1 ? "s" : "") + " paired. Press again to add another." + (usb[2] ? " (receiver code " + usb[2] + ")" : "")
-    : usb[2] ? "The receiver refused (code " + usb[2] + "): 1 timeout, 3 it already has six devices, 101 or higher means it did not accept the command." : "Press the button, then switch the keyboard or mouse off and on again, or hold its Easy-Switch key for 3 seconds. Use the Unifying channel of the device. The receiver listens for 60 seconds.";
+    : lock ? "The receiver is listening for 60 seconds. Now switch the " + who + " off and on, or hold its Easy-Switch key for 3 seconds (on the Unifying channel)." + (usb[3] ? " Found " + usb[3] + "." : "")
+    : usb[3] ? "Done: " + usb[3] + " device paired. For the next one press its button again (the receiver takes one device each time)." + (usb[2] ? " (receiver code " + usb[2] + ")" : "")
+    : usb[2] ? "The receiver refused (code " + usb[2] + "): 1 timeout, 3 it already has six devices, 101 or higher means it did not accept the command."
+    : "Press Pair keyboard or Pair mouse, then switch that device off and on again, or hold its Easy-Switch key for 3 seconds on the Unifying channel. The receiver takes one device each time and listens for 60 seconds.";
   $("addHost").onclick = () => { adding = true; addBase = state.h.filter((h) => h.known || h.on).length; render(); };
 
   const box = $("hosts");
@@ -312,7 +315,9 @@ let userClosed = false;
 $("closeSetup").onclick = () => { userClosed = true; send("setup 0"); };
 $("runSetup").onclick = () => send("setup 1");
 $("learnNs").onclick = () => send("learn 2");
-$("pairMx").onclick = () => send("usbpair 1");
+let pairWho = 0;
+$("pairKbd").onclick = () => { pairWho = 1; send("usbpair 1"); };
+$("pairMouse").onclick = () => { pairWho = 2; send("usbpair 1"); };
 let unpairArmed = 0;
 $("unpairAll").onclick = () => {
   if (Date.now() > unpairArmed) { unpairArmed = Date.now() + 5000; $("unpairAll").textContent = "Press again to unpair all"; setTimeout(() => { $("unpairAll").textContent = "Unpair all"; }, 5000); return; }
