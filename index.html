@@ -244,7 +244,7 @@ function render() {
       c.style.setProperty("--hc", i === 0 ? "var(--led1)" : i === 1 ? "var(--led2)" : "#9b59d0");   // the hub's lights: red = 1, blue = 2, both = 3 (and 4, blinking)
       c.innerHTML =
         '<div class="row"><div class="grow"><span class="grip" title="Drag to change the order">&#8942;&#8942;</span><span class="num"></span><span class="name"></span> <span class="badge hidden">in use</span> <span class="pos"></span></div><span class="chip"></span></div>' +
-        '<div class="row" style="margin-top:10px"><label class="sw"><input type="checkbox" class="swap"> Swap Alt and Command (for a Mac)</label></div>' +
+        '<div class="row" style="margin-top:10px"><label class="sw"><input type="checkbox" class="swap"> Windows key layout: swap Option and Command (for a Windows computer; leave off for a Mac)</label></div>' +
         '<div class="row" style="margin-top:6px"><label class="sw"><input type="checkbox" class="nos"> Keep awake (no-sleep)</label></div>' +
         '<div class="row" style="margin-top:6px"><label class="sw"><input type="checkbox" class="rot"> In rotation (Ctrl+Alt+Left/Right/button; unchecked: only Ctrl+Alt+Number)</label></div>' +
         '<div class="row" style="margin-top:10px"><span class="grow">Mouse: space between reports</span><select class="mgap">' +
